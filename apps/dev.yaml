@@ -1,0 +1,25 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: onlineshop-dev
+  namespace: argocd                    # Applications liegen immer im argocd-Namespace
+spec:
+  project: default
+  destination:                         # WOHIN
+    server: https://kubernetes.default.svc     # = dieser Cluster
+    namespace: onlineshop-dev
+  sources:                             # WAS (zwei Quellen aus demselben Repo)
+    - repoURL: https://github.com/alpaygoekce-HC/onlineshop-gitops.git
+      targetRevision: main
+      path: charts/onlineshop          # 1) das Helm-Chart …
+      helm:
+        releaseName: shop-dev
+        valueFiles:
+          - ../../envs/dev/values.yaml #    … mit den dev-Werten
+    - repoURL: https://github.com/alpaygoekce-HC/onlineshop-gitops.git
+      targetRevision: main
+      path: envs/dev/sealed            # 2) die SealedSecrets für dev
+  syncPolicy:
+    syncOptions:
+      - CreateNamespace=true           # Namespace anlegen, falls er fehlt
+    # bewusst noch KEIN "automated" → erst mal nur anzeigen, du synchronisierst per Klick
