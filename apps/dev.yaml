@@ -20,6 +20,8 @@ spec:
       targetRevision: main
       path: envs/dev/sealed            # 2) die SealedSecrets für dev
   syncPolicy:
+    automated:          # neuer Git-Commit → automatisch deployen
+      selfHeal: true    # manuelle Änderungen im Cluster → zurückdrehen
+      prune: true       # aus Git gelöscht → auch im Cluster löschen
     syncOptions:
-      - CreateNamespace=true           # Namespace anlegen, falls er fehlt
-    # bewusst noch KEIN "automated" → erst mal nur anzeigen, du synchronisierst per Klick
+      - CreateNamespace=true
