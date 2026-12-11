@@ -1,0 +1,14 @@
+---
+apiVersion: bitnami.com/v1alpha1
+kind: SealedSecret
+metadata:
+  name: ghcr-pull
+  namespace: onlineshop-staging
+spec:
+  encryptedData:
+    .dockerconfigjson: AgCiArcG9Mko6EnEK6d0nvd0iFzm/7bI0boa8KcJmtllRUCHol/qAdnX5C4Q29G/ShmNUZlo20Hz4eE1kZR66ruemGqsyRRq8y/hA+NlGnFebCWUjgUHlJ2sjWT+vDXrRJmwr+ps+/S6+pREgWD/G7g9bcJ7BSc2YQ8KJSoIEggkjiiLiu4Qg5snU+qvEIkJgPthdBvF2UvxbhxyzOV17AgBo5RuH0XnRzG7j1pDscMorSEKRbNhZt4qIwTurNSRuGsgoNS+YG5mxYYm27HXVoPwKa3SvxBKx3Qp4CZhRLxJvEfa7Yxmu5vF9PKQX3vz4bGUppf63xl7IliKsIYxNZIx+EuIi83dC2HeP/isenSayoyltqNqP2zmX8vaxs4EbdZGmwMuNNEFgYNw8/2yTCt+3+iTVrIv2OT+2Mi1uqiQfGqIMwjOo7Ag7jCL0StynhyN70XhBfYsLPPpLvkcKq4o7DEMU7hWpyjYqqlWox+ENproy4gSHg/72bq9gZBd6doDgol8qV8AyA0YKketGu5JB6Jv9xXN1PVVcbfj3dfdsL0l493kHaCBwtCIg5HEnyNRqohNBG/+RIaY+mTqJLh9ov+HlGl7DUFTQzRuHo7Wr3g/8+zn74/achufG0NmrqyRjulGz8h+HcbEsNooPHJmZPUZXhTNb/Thn7bfwBvpwWUXVFizvp0zO19IowRsIrmhu8tYS1oVtWrjMGdTPWuEcEqdWg1JXicrVSXbmAaxcXakzTHHG+zkY1Lz4tnG55ClIlLyftK0m4xjKCQxzIg3yof1+BB1Q2/UaFp1vwVrXph94yo8yHCRPoOBRDnP66kW5RVrAI5hgq6Sc6Lro4K5U+GRhJVZWtYY2awYnVXZATKSoJvMTI3bo3PSYssLP91AYWafEkpZz1ilWDk2p69UeMGVFLxV4hjoVO/kYNrqpUo76LCxceMfoaul8VrcPQ==
+  template:
+    metadata:
+      name: ghcr-pull
+      namespace: onlineshop-staging
+    type: kubernetes.io/dockerconfigjson

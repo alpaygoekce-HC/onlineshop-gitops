@@ -1,0 +1,18 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: root
+  namespace: argocd
+spec:
+  project: default
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: argocd                  # Applications leben im argocd-Namespace
+  source:
+    repoURL: https://github.com/alpaygoekce-HC/onlineshop-gitops.git
+    targetRevision: main
+    path: apps                         # alle YAMLs in apps/ = alle Applications
+  syncPolicy:
+    automated:
+      selfHeal: true
+      prune: true                      # Datei aus apps/ gelöscht → Application weg

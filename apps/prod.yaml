@@ -1,0 +1,26 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: onlineshop-prod
+  namespace: argocd
+spec:
+  project: default
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: onlineshop-prod
+  sources:
+    - repoURL: https://github.com/alpaygoekce-HC/onlineshop-gitops.git
+      targetRevision: main
+      path: charts/onlineshop
+      helm:
+        releaseName: shop-prod
+        valueFiles:
+          - ../../envs/prod/values.yaml
+    - repoURL: https://github.com/alpaygoekce-HC/onlineshop-gitops.git
+      targetRevision: main
+      path: envs/prod/sealed
+  syncPolicy:
+    # KEIN automated: prod zeigt Änderungen nur an (OutOfSync),
+    # ein Mensch klickt bewusst auf Sync → Freigabe wie bei "environment: production"
+    syncOptions:
+      - CreateNamespace=true

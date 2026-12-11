@@ -1,0 +1,27 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: onlineshop-staging
+  namespace: argocd                    # Applications liegen immer im argocd-Namespace
+spec:
+  project: default
+  destination:                         # WOHIN
+    server: https://kubernetes.default.svc     # = dieser Cluster
+    namespace: onlineshop-staging
+  sources:                             # WAS (zwei Quellen aus demselben Repo)
+    - repoURL: https://github.com/alpaygoekce-HC/onlineshop-gitops.git
+      targetRevision: main
+      path: charts/onlineshop          # 1) das Helm-Chart …
+      helm:
+        releaseName: shop-staging
+        valueFiles:
+          - ../../envs/staging/values.yaml #    … mit den staging-Werten
+    - repoURL: https://github.com/alpaygoekce-HC/onlineshop-gitops.git
+      targetRevision: main
+      path: envs/staging/sealed            # 2) die SealedSecrets für staging
+  syncPolicy:
+    automated:          # neuer Git-Commit → automatisch deployen
+      selfHeal: true    # manuelle Änderungen im Cluster → zurückdrehen
+      prune: true       # aus Git gelöscht → auch im Cluster löschen
+    syncOptions:
+      - CreateNamespace=true
