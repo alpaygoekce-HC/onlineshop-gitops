@@ -1,0 +1,36 @@
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: onlineshop
+  namespace: argocd
+spec:
+  generators:
+    - list:                     # DIE LISTE: eine Application pro Eintrag
+        elements:
+          - env: dev
+          - env: staging
+  template:                     # DIE VORLAGE: wie dev.yaml, nur mit {{env}} statt dev
+    metadata:
+      name: 'onlineshop-{{env}}'
+    spec:
+      project: default
+      destination:
+        server: https://kubernetes.default.svc
+        namespace: 'onlineshop-{{env}}'
+      sources:
+        - repoURL: https://github.com/alpaygoekce-HC/onlineshop-gitops.git
+          targetRevision: main
+          path: charts/onlineshop
+          helm:
+            releaseName: 'shop-{{env}}'
+            valueFiles:
+              - '../../envs/{{env}}/values.yaml'
+        - repoURL: https://github.com/alpaygoekce-HC/onlineshop-gitops.git
+          targetRevision: main
+          path: 'envs/{{env}}/sealed'
+      syncPolicy:
+        automated:
+          selfHeal: true
+          prune: true
+        syncOptions:
+          - CreateNamespace=true
