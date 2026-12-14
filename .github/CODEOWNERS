@@ -1,0 +1,5 @@
+# Wer bei Änderungen an diesen Pfaden automatisch als Reviewer eingetragen wird
+/envs/prod/   @alpaygoekce-HC
+/apps/        @alpaygoekce-HC
+/bootstrap/   @alpaygoekce-HC
+/charts/      @alpaygoekce-HC

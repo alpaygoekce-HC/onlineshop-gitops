@@ -13,7 +13,7 @@ spec:
     metadata:
       name: 'onlineshop-{{env}}'
     spec:
-      project: default
+      project: onlineshop
       destination:
         server: https://kubernetes.default.svc
         namespace: 'onlineshop-{{env}}'

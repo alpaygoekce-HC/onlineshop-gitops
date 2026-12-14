@@ -1,0 +1,17 @@
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: onlineshop
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1"   # vor den Applications anlegen
+spec:
+  description: Onlineshop dev/staging/prod
+  sourceRepos:                           # NUR aus diesem Repo
+    - https://github.com/alpaygoekce-HC/onlineshop-gitops.git
+  destinations:                          # NUR in diese Namespaces
+    - server: https://kubernetes.default.svc
+      namespace: 'onlineshop-*'
+  clusterResourceWhitelist:              # clusterweit NUR Namespaces anlegen (für CreateNamespace)
+    - group: ''
+      kind: Namespace
