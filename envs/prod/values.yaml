@@ -6,3 +6,6 @@ imagePullSecrets:
   - name: ghcr-pull
 ingress:
   host: prod.onlineshop.test
+canarySteps:
+  - setWeight: 50   # 50 % der Pods bekommen die neue Version (bei 2 Replicas: 1 neu, 1 alt)
+  - pause: {}       # anhalten, bis ein Mensch "Promote" sagt

@@ -14,3 +14,5 @@ database:
   existingSecret: onlineshop-secret
 
 imagePullSecrets: []
+
+canarySteps: []    # leer = kein Halt, verhält sich wie ein Rolling Update

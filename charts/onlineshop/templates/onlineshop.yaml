@@ -1,16 +1,18 @@
-
-apiVersion: apps/v1
-kind: Deployment
+apiVersion: argoproj.io/v1alpha1
+kind: Rollout
 metadata:
   name: onlineshop
   namespace: {{ .Release.Namespace }}
 spec:
   replicas: {{ .Values.replicaCount }}
   strategy:
-    type: RollingUpdate
-    rollingUpdate:
+    canary:
       maxSurge: 1
       maxUnavailable: 0
+      {{- with .Values.canarySteps }}
+      steps:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
   selector:
     matchLabels:
       app: onlineshop
