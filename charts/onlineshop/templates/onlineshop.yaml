@@ -26,6 +26,7 @@ spec:
       initContainers:                                   # ← neu
         - name: wait-for-postgres                       # ← neu
           image: postgres:16     
+          command: ['sh', '-c', 'until pg_isready -h postgres -p 5432; do echo "warte auf postgres..."; sleep 2; done']   # ← neu
       containers:
         - name: onlineshop
           {{- if .Values.image.digest }}
