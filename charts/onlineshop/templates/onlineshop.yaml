@@ -23,6 +23,9 @@ spec:
     spec:
       terminationGracePeriodSeconds: 30
       automountServiceAccountToken: false
+      initContainers:                                   # ← neu
+        - name: wait-for-postgres                       # ← neu
+          image: postgres:16     
       containers:
         - name: onlineshop
           {{- if .Values.image.digest }}
