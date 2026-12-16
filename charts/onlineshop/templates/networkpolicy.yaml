@@ -1,0 +1,53 @@
+# ① Default Deny: niemand darf rein, außer unten erlaubt
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: default-deny
+  namespace: {{ .Release.Namespace }}
+spec:
+  podSelector: {}                # {} = gilt für ALLE Pods im Namespace
+  policyTypes:
+    - Ingress                    # eingehender Traffic wird geregelt; keine Erlaubnis = verboten
+---
+# ② Nur Traefik darf zum Shop (Port 8080)
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-traefik-to-shop
+  namespace: {{ .Release.Namespace }}
+spec:
+  podSelector:
+    matchLabels:
+      app: onlineshop            # ZIEL: die Shop-Pods
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - namespaceSelector:     # QUELLE: Namespace kube-system …
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+          podSelector:           # … UND dort nur die Traefik-Pods
+            matchLabels:
+              app.kubernetes.io/name: traefik
+      ports:
+        - port: 8080
+---
+# ③ Nur der Shop (gleicher Namespace) darf zu Postgres (Port 5432)
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-shop-to-postgres
+  namespace: {{ .Release.Namespace }}
+spec:
+  podSelector:
+    matchLabels:
+      app: postgres              # ZIEL: die Postgres-Pods
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - podSelector:           # QUELLE: Shop-Pods – ohne namespaceSelector = nur eigener Namespace
+            matchLabels:
+              app: onlineshop
+      ports:
+        - port: 5432
