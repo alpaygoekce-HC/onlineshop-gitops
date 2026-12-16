@@ -1,0 +1,27 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: cert-manager
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "-2"     # vor allem anderen installieren
+spec:
+  project: default                          # Plattform-Tool, nicht Teil des Shops
+  source:
+    repoURL: https://charts.jetstack.io     # offizielles Helm-Repo von cert-manager
+    chart: cert-manager
+    targetRevision: v1.21.3                 # aktuelle stabile Version (von mir geprüft)
+    helm:
+      valuesObject:
+        crds:
+          enabled: true                     # bringt die Typen Certificate, ClusterIssuer… mit
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: cert-manager
+  syncPolicy:
+    automated:
+      selfHeal: true
+      prune: true
+    syncOptions:
+      - CreateNamespace=true
+      - ServerSideApply=true                # Lehre aus Argo Rollouts: große CRDs
