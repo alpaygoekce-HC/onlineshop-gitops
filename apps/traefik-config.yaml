@@ -1,0 +1,18 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: traefik-config
+  namespace: argocd
+spec:
+  project: default                  # Plattform-Einstellung, nicht Shop
+  source:
+    repoURL: https://github.com/alpaygoekce-HC/onlineshop-gitops.git
+    targetRevision: main
+    path: platform/traefik-config
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: kube-system
+  syncPolicy:
+    automated:
+      selfHeal: true
+      prune: true

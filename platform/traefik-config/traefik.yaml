@@ -1,0 +1,15 @@
+apiVersion: helm.cattle.io/v1       # k3s-eigener Typ
+kind: HelmChartConfig               # „zusätzliche values für ein von k3s installiertes Chart“
+metadata:
+  name: traefik                     # muss genau so heißen wie das Chart
+  namespace: kube-system            # dort liegt Traefik in k3s
+spec:
+  valuesContent: |-
+    ports:
+      web:                          # Tür Port 80 (HTTP)
+        http:
+          redirections:
+            entryPoint:
+              to: websecure         # → Tür Port 443
+              scheme: https
+              permanent: true       # 301 = „dauerhaft umgezogen“
