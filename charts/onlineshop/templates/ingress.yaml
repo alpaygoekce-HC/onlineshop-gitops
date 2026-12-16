@@ -3,8 +3,14 @@ kind: Ingress
 metadata:
   name: onlineshop
   namespace: {{ .Release.Namespace }}
+  annotations:                                       # NEU
+    cert-manager.io/cluster-issuer: onlineshop-ca    # NEU – Verweis auf unseren Aussteller (Objekt ③)
 spec:
   ingressClassName: traefik
+  tls:                                               # NEU
+    - hosts:                                         # NEU
+        - {{ .Values.ingress.host }}                 # NEU – für welchen Hostnamen
+      secretName: onlineshop-tls                     # NEU – hier legt cert-manager das Zertifikat ab
   rules:
     - host: {{ .Values.ingress.host }}
       http:
