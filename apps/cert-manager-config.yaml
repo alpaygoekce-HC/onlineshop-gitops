@@ -1,0 +1,20 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: cert-manager-config
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1"     # nach cert-manager (-2), vor dem Shop
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/alpaygoekce-HC/onlineshop-gitops.git
+    targetRevision: main
+    path: platform/cert-manager-config
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: cert-manager
+  syncPolicy:
+    automated:
+      selfHeal: true
+      prune: true
