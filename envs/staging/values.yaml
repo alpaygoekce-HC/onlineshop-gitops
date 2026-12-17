@@ -1,7 +1,7 @@
 replicaCount: 2
 image:
   repository: ghcr.io/alpaygoekce-hc/onlineshop
-  digest: sha256:7f01f194273ea023121244038d69de998e6bd90492d72c6427e68c3f826fbaac
+  digest: sha256:6627ddce8264e6bead1e7689a0ee10dc2b01611bd1bfa1a19f0084a2aa8c44b0
 imagePullSecrets:
   - name: ghcr-pull
 ingress:
