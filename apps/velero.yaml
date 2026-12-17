@@ -19,6 +19,13 @@ spec:
               volumeMounts:
                 - mountPath: /target
                   name: plugins
+          configMaps:                              # Einstellungen für Velero-Plugins
+            fs-restore-action-config:
+              labels:
+                velero.io/plugin-config: ""
+                velero.io/pod-volume-restore: RestoreItemAction   # „gilt für Restores von PVC-Dateien“
+              data:
+                secCtxRunAsUser: "0"               # restore-wait als root, damit er den 700-Ordner lesen kann
           credentials:
             useSecret: true
             existingSecret: velero-credentials   # kommt aus Quelle 2 (Sealed Secret)
