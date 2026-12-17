@@ -1,0 +1,63 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: velero
+  namespace: argocd
+spec:
+  project: default
+  sources:
+    # Quelle 1: das offizielle Velero-Chart
+    - repoURL: https://vmware-tanzu.github.io/helm-charts
+      chart: velero
+      targetRevision: 12.2.6                 # = Velero v1.18.2
+      helm:
+        valuesObject:
+          upgradeCRDs: false                 # CRDs installiert ArgoCD selbst
+          initContainers:                    # Plugin „S3-Sprache“ (passend zu Velero 1.18)
+            - name: velero-plugin-for-aws
+              image: velero/velero-plugin-for-aws:v1.14.5
+              volumeMounts:
+                - mountPath: /target
+                  name: plugins
+          credentials:
+            useSecret: true
+            existingSecret: velero-credentials   # kommt aus Quelle 2 (Sealed Secret)
+          configuration:
+            backupStorageLocation:
+              - name: default
+                provider: aws
+                bucket: velero
+                default: true
+                config:
+                  region: us-east-1               # Pflichtfeld, bei RustFS egal
+                  s3ForcePathStyle: "true"        # Adresse .../velero statt velero.host (nötig außerhalb von AWS)
+                  s3Url: http://host.k3d.internal:9000   # unser S3 auf dem Laptop
+                  checksumAlgorithm: ""           # AWS-Sonderfunktion aus, für S3-kompatible Speicher
+            volumeSnapshotLocation: []
+            defaultVolumesToFsBackup: true        # PVC-Daten immer als Dateien mitsichern
+          snapshotsEnabled: false                 # keine Cloud-Disk-Snapshots (gibt's lokal nicht)
+          deployNodeAgent: true                   # Helfer, der die PVC-Dateien liest
+          schedules:
+            taeglich:
+              schedule: "0 3 * * *"               # jeden Tag 03:00 (Cron-Format)
+              template:
+                ttl: 168h                         # 7 Tage aufbewahren
+                includedNamespaces:
+                  - onlineshop-dev
+                  - onlineshop-staging
+                  - onlineshop-prod
+    # Quelle 2: unser Ordner mit dem Sealed Secret
+    - repoURL: https://github.com/alpaygoekce-HC/onlineshop-gitops.git
+      targetRevision: main
+      path: platform/velero-config
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: velero
+  syncPolicy:
+    automated:
+      selfHeal: true
+      prune: true
+    syncOptions:
+      - CreateNamespace=true
+      - ServerSideApply=true                      # große CRDs
+      - SkipDryRunOnMissingResource=true          # Schedule/BSL gibt es erst, wenn die CRDs da sind
