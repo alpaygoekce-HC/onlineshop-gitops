@@ -1,0 +1,60 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: monitoring
+  namespace: argocd
+spec:
+  project: default
+  sources:
+    # Quelle 1: das fertige Chart
+    - repoURL: https://prometheus-community.github.io/helm-charts
+      chart: kube-prometheus-stack
+      targetRevision: 96.5.0
+      helm:
+        valuesObject:
+          # k3s hat diese Teile nicht als eigene Pods, sonst gäbe es Fehlalarme
+          kubeEtcd: {enabled: false}
+          kubeControllerManager: {enabled: false}
+          kubeScheduler: {enabled: false}
+          kubeProxy: {enabled: false}
+          grafana:
+            admin:
+              existingSecret: grafana-admin          # aus Quelle 2
+              userKey: admin-user
+              passwordKey: admin-password
+            ingress:                                 # HTTPS wie beim Shop
+              enabled: true
+              ingressClassName: traefik
+              annotations:
+                cert-manager.io/cluster-issuer: onlineshop-ca
+              hosts: [grafana.onlineshop.test]
+              tls:
+                - hosts: [grafana.onlineshop.test]
+                  secretName: grafana-tls
+          prometheus:
+            prometheusSpec:
+              retention: 7d                          # Metriken 7 Tage aufbewahren
+              # auch Ziele und Regeln beachten, die nicht aus diesem Chart kommen (Etappe 2 + 4)
+              serviceMonitorSelectorNilUsesHelmValues: false
+              ruleSelectorNilUsesHelmValues: false
+              storageSpec:                           # eigenes PVC, überlebt Pod-Neustarts
+                volumeClaimTemplate:
+                  spec:
+                    accessModes: [ReadWriteOnce]
+                    resources:
+                      requests:
+                        storage: 5Gi
+    # Quelle 2: unser Sealed Secret
+    - repoURL: https://github.com/alpaygoekce-HC/onlineshop-gitops.git
+      targetRevision: main
+      path: platform/monitoring-config
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: monitoring
+  syncPolicy:
+    automated:
+      selfHeal: true
+      prune: true
+    syncOptions:
+      - CreateNamespace=true
+      - ServerSideApply=true                         # große CRDs
