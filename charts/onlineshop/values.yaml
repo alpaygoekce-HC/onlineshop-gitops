@@ -16,3 +16,6 @@ database:
 imagePullSecrets: []
 
 canarySteps: []    # leer = kein Halt, verhält sich wie ein Rolling Update
+
+metrics:
+  enabled: false

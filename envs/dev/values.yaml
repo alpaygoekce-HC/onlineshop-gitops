@@ -5,3 +5,5 @@ imagePullSecrets:
   - name: ghcr-pull
 ingress:
   host: dev.onlineshop.test
+metrics:
+  enabled: true

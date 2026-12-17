@@ -77,10 +77,16 @@ kind: Service
 metadata:
   name: onlineshop
   namespace: {{ .Release.Namespace }}
+  labels:                     # NEU – daran findet der ServiceMonitor den Service
+    app: onlineshop
 spec:
   selector:
     app: onlineshop
   ports:
-    - port: 8080
+    - name: http              # NEU – bei mehreren Ports braucht jeder einen Namen
+      port: 8080
       targetPort: 8080
+    - name: metrics           # NEU
+      port: 8081
+      targetPort: 8081
   type: ClusterIP
